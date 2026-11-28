@@ -44,13 +44,6 @@
 
   const AVATARS = ['墨', '兰', '竹', '菊', '梅', '松', '琴', '棋', '书', '画', '鹤', '云'];
 
-  const NPC_SCHOLARS = [
-    { userId: 'npc_1', nickname: '青莲居士', avatar: '云', isGuest: false, rankTitle: '翰林学士', totalScore: 16800, endlessBestScore: 5400, endlessBestCount: 28, dailyScore: 1480 },
-    { userId: 'npc_2', nickname: '东坡先生', avatar: '竹', isGuest: false, rankTitle: '状元', totalScore: 12400, endlessBestScore: 4100, endlessBestCount: 22, dailyScore: 1320 },
-    { userId: 'npc_3', nickname: '易安居士', avatar: '梅', isGuest: false, rankTitle: '榜眼', totalScore: 9200, endlessBestScore: 3200, endlessBestCount: 17, dailyScore: 1180 },
-    { userId: 'npc_4', nickname: '少陵野老', avatar: '松', isGuest: false, rankTitle: '探花', totalScore: 6800, endlessBestScore: 2400, endlessBestCount: 13, dailyScore: 980 },
-  ];
-
   function getBank() {
     return typeof QUESTION_BANK !== 'undefined' && Array.isArray(QUESTION_BANK) ? QUESTION_BANK : [];
   }
@@ -319,7 +312,7 @@
           achievementsDef: ACHIEVEMENT_DEFS,
           shopItems: SHOP_ITEMS,
           avatars: AVATARS,
-          totalPlayers: Object.keys(db.users).length + NPC_SCHOLARS.length,
+          totalPlayers: Object.keys(db.users).length,
         };
       }
 
@@ -491,7 +484,7 @@
           questionIds: getDailyQuestionIds(today),
           completed,
           myRecord: completed ? user.dailyHistory[today] : null,
-          participantCount: Object.keys(db.dailyScores[today] || {}).length + NPC_SCHOLARS.length,
+          participantCount: Object.keys(db.dailyScores[today] || {}).length,
         };
       }
 
@@ -501,45 +494,27 @@
         let rows = [];
         if (type === 'daily') {
           const dayBoard = db.dailyScores[today] || {};
-          rows = [
-            ...NPC_SCHOLARS.map(n => ({
-              userId: n.userId, nickname: n.nickname, avatar: n.avatar, isGuest: false,
-              rankTitle: n.rankTitle, primaryValue: n.dailyScore, primaryLabel: `${n.dailyScore} 分`, subLabel: '书院名士榜',
-            })),
-            ...Object.entries(dayBoard).map(([uid, rec]) => {
-              const u = db.users[uid];
-              if (!u) return null;
-              return {
-                userId: u.id, nickname: u.nickname, avatar: u.avatar, isGuest: !!u.isGuest,
-                rankTitle: getScholarRank(u.xp || 0).title, primaryValue: rec.score,
-                primaryLabel: `${rec.score} 分`, subLabel: `正确率 ${rec.accuracy}% · ${rec.timeSec}s`,
-              };
-            }).filter(Boolean),
-          ];
+          rows = Object.entries(dayBoard).map(([uid, rec]) => {
+            const u = db.users[uid];
+            if (!u) return null;
+            return {
+              userId: u.id, nickname: u.nickname, avatar: u.avatar, isGuest: !!u.isGuest,
+              rankTitle: getScholarRank(u.xp || 0).title, primaryValue: rec.score,
+              primaryLabel: `${rec.score} 分`, subLabel: `正确率 ${rec.accuracy}% · ${rec.timeSec}s`,
+            };
+          }).filter(Boolean);
         } else if (type === 'endless') {
-          rows = [
-            ...NPC_SCHOLARS.map(n => ({
-              userId: n.userId, nickname: n.nickname, avatar: n.avatar, isGuest: false,
-              rankTitle: n.rankTitle, primaryValue: n.endlessBestScore, primaryLabel: `${n.endlessBestScore} 分`, subLabel: `最高连续答对 ${n.endlessBestCount} 题`,
-            })),
-            ...users.filter(u => (u.endlessBestScore || 0) > 0).map(u => ({
-              userId: u.id, nickname: u.nickname, avatar: u.avatar, isGuest: !!u.isGuest,
-              rankTitle: getScholarRank(u.xp || 0).title, primaryValue: u.endlessBestScore,
-              primaryLabel: `${u.endlessBestScore} 分`, subLabel: `最高连续答对 ${u.endlessBestCount} 题`,
-            })),
-          ];
+          rows = users.filter(u => (u.endlessBestScore || 0) > 0).map(u => ({
+            userId: u.id, nickname: u.nickname, avatar: u.avatar, isGuest: !!u.isGuest,
+            rankTitle: getScholarRank(u.xp || 0).title, primaryValue: u.endlessBestScore,
+            primaryLabel: `${u.endlessBestScore} 分`, subLabel: `最高连续答对 ${u.endlessBestCount} 题`,
+          }));
         } else {
-          rows = [
-            ...NPC_SCHOLARS.map(n => ({
-              userId: n.userId, nickname: n.nickname, avatar: n.avatar, isGuest: false,
-              rankTitle: n.rankTitle, primaryValue: n.totalScore, primaryLabel: `${n.totalScore} 分`, subLabel: `${n.rankTitle} · 书院名士`,
-            })),
-            ...users.filter(u => (u.totalScore || 0) > 0 || (u.xp || 0) > 0).map(u => ({
-              userId: u.id, nickname: u.nickname, avatar: u.avatar, isGuest: !!u.isGuest,
-              rankTitle: getScholarRank(u.xp || 0).title, primaryValue: u.totalScore,
-              primaryLabel: `${u.totalScore} 分`, subLabel: `${getScholarRank(u.xp || 0).title} · 已掌握 ${Object.keys(u.codex || {}).length}/${bank.length}`,
-            })),
-          ];
+          rows = users.filter(u => (u.totalScore || 0) > 0 || (u.xp || 0) > 0).map(u => ({
+            userId: u.id, nickname: u.nickname, avatar: u.avatar, isGuest: !!u.isGuest,
+            rankTitle: getScholarRank(u.xp || 0).title, primaryValue: u.totalScore,
+            primaryLabel: `${u.totalScore} 分`, subLabel: `${getScholarRank(u.xp || 0).title} · 已掌握 ${Object.keys(u.codex || {}).length}/${bank.length}`,
+          }));
         }
         rows.sort((a, b) => b.primaryValue - a.primaryValue);
         return { type, date: today, entries: rows.slice(0, 30) };
