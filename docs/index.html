@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#111114" media="(prefers-color-scheme: dark)">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="成语诗词研习">
+    <title>成语诗词研习 · 翰林文苑</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- 顶部用户与系统栏 -->
+        <header class="top-account-bar" id="top-account-bar">
+            <button type="button" class="user-chip" id="user-chip-btn" aria-label="账号与资料">
+                <span class="user-seal" id="header-avatar">墨</span>
+                <span class="user-meta">
+                    <span class="user-name-row">
+                        <span class="user-name" id="header-nickname">未登录</span>
+                        <span class="user-badge" id="header-badge">点击登录</span>
+                    </span>
+                    <span class="user-rank-row">
+                        <span id="header-rank">童生</span>
+                        <span class="xp-mini-track"><span class="xp-mini-fill" id="header-xp-fill"></span></span>
+                    </span>
+                </span>
+            </button>
+            <div class="top-actions">
+                <button type="button" class="coin-pill" id="header-coin-btn" title="文墨币 · 前往行囊">
+                    <span>🪙</span>
+                    <span id="header-coins">0</span>
+                </button>
+                <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="切换明暗主题" title="切换明暗主题">🌓</button>
+                <button type="button" class="auth-cta-btn" id="header-auth-btn">登录 / 游客</button>
+            </div>
+        </header>
+
+        <!-- ==================== 1. 主界面 (Home / Tabs) ==================== -->
+        <section id="home-screen" class="view-panel active">
+            <!-- Tab 1: 研习大厅 -->
+            <div class="tab-pane active" id="tab-play">
+                <div class="hero-header">
+                    <h1 class="app-hero-title">成语诗词研习</h1>
+                    <p class="app-hero-subtitle">195 道典籍真题 · 五阶闯关 · 每日一战 · 无尽飞花令</p>
+                </div>
+
+                <!-- 游客升级提示条 -->
+                <div class="guest-banner hidden" id="guest-upgrade-banner">
+                    <div class="guest-banner-text">
+                        <strong>当前为游客模式</strong>
+                        <span>绑定正式账号后，跨设备登录也能永久保存积分、图鉴与成就</span>
+                    </div>
+                    <button type="button" class="mini-primary-btn" id="banner-upgrade-btn">绑定账号</button>
+                </div>
+
+                <!-- 精选玩法双卡：每日一战 & 无尽飞花令 -->
+                <div class="featured-grid">
+                    <button type="button" class="featured-card daily-card" id="start-daily-btn">
+                        <div class="fc-top">
+                            <span class="fc-pill">📅 每日一战</span>
+                            <span class="fc-status" id="daily-status-tag">10 题挑战</span>
+                        </div>
+                        <div class="fc-title">今日飞花雅集</div>
+                        <div class="fc-desc" id="daily-desc-text">每日零点刷新全服同卷 · 赢取额外文墨币与日榜排名</div>
+                    </button>
+
+                    <button type="button" class="featured-card endless-card" id="start-endless-btn">
+                        <div class="fc-top">
+                            <span class="fc-pill">🌸 无尽飞花令</span>
+                            <span class="fc-status" id="endless-best-tag">最高 0 题</span>
+                        </div>
+                        <div class="fc-title">三命无尽生存</div>
+                        <div class="fc-desc">3 颗红心 · 难度递进 · 连胜倍率叠加，冲击词海极限</div>
+                    </button>
+                </div>
+
+                <!-- 错题重练快捷入口 -->
+                <div class="wrongbook-banner hidden" id="wrongbook-quick-banner">
+                    <div class="wb-info">
+                        <span class="wb-icon">📕</span>
+                        <div>
+                            <div class="wb-title">错题本待复习 <strong id="wrongbook-quick-count">0</strong> 题</div>
+                            <div class="wb-sub">专项巩固薄弱词句，答对自动移出错题本</div>
+                        </div>
+                    </div>
+                    <button type="button" class="mini-secondary-btn" id="quick-wrongbook-btn">立即重练</button>
+                </div>
+
+                <!-- 题型筛选胶囊 -->
+                <div class="section-row">
+                    <span class="tableview-section-header">五阶研习梯度</span>
+                    <div class="topic-filter" role="tablist" aria-label="题型筛选">
+                        <button type="button" class="filter-pill active" data-topic="all">全部混合</button>
+                        <button type="button" class="filter-pill" data-topic="idiom">纯成语</button>
+                        <button type="button" class="filter-pill" data-topic="poetry">纯诗词</button>
+                    </div>
+                </div>
+
+                <!-- 5 阶难度列表 -->
+                <div class="tableview-group" id="mode-list">
+                    <button type="button" class="tableview-cell" data-mode="1">
+                        <div class="cell-content">
+                            <span class="cell-title">简单</span>
+                        </div>
+                        <div class="cell-trailing">
+                            <span class="cell-score" id="score-tier-1">最高 0 分</span>
+                            <span class="cell-chevron">›</span>
+                        </div>
+                    </button>
+
+                    <button type="button" class="tableview-cell" data-mode="2">
+                        <div class="cell-content">
+                            <span class="cell-title">正常</span>
+                        </div>
+                        <div class="cell-trailing">
+                            <span class="cell-score" id="score-tier-2">最高 0 分</span>
+                            <span class="cell-chevron">›</span>
+                        </div>
+                    </button>
+
+                    <button type="button" class="tableview-cell" data-mode="3">
+                        <div class="cell-content">
+                            <span class="cell-title">困难</span>
+                        </div>
+                        <div class="cell-trailing">
+                            <span class="cell-score" id="score-tier-3">最高 0 分</span>
+                            <span class="cell-chevron">›</span>
+                        </div>
+                    </button>
+
+                    <button type="button" class="tableview-cell" data-mode="4">
+                        <div class="cell-content">
+                            <span class="cell-title">超级困难</span>
+                        </div>
+                        <div class="cell-trailing">
+                            <span class="cell-score" id="score-tier-4">最高 0 分</span>
+                            <span class="cell-chevron">›</span>
+                        </div>
+                    </button>
+
+                    <button type="button" class="tableview-cell" data-mode="5">
+                        <div class="cell-content">
+                            <span class="cell-title">极限</span>
+                        </div>
+                        <div class="cell-trailing">
+                            <span class="cell-score" id="score-tier-5">最高 0 分</span>
+                            <span class="cell-chevron">›</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 2: AI 学习助手（对话框模式） -->
+            <div class="tab-pane ai-pane" id="tab-ai">
+                <div class="pane-header">
+                    <div>
+                        <h2 class="pane-title">AI 学习助手</h2>
+                        <p class="pane-sub">成语典故精讲 · 诗词赏析 · 错题辅导 · 飞花令对答</p>
+                    </div>
+                    <button type="button" class="mini-secondary-btn" id="ai-clear-btn">清空对话</button>
+                </div>
+
+                <div class="ai-chat-shell">
+                    <div class="ai-messages" id="ai-messages" aria-live="polite"></div>
+
+                    <div class="ai-quick-prompts" id="ai-quick-prompts">
+                        <button type="button" class="quick-chip" data-prompt="分析我的错题">分析我的错题</button>
+                        <button type="button" class="quick-chip" data-prompt="出题考考我">出题考考我</button>
+                        <button type="button" class="quick-chip" data-prompt="飞花令：月">飞花令：月</button>
+                        <button type="button" class="quick-chip" data-prompt="李白的诗有哪些">李白的诗</button>
+                        <button type="button" class="quick-chip" data-prompt="成语接龙">成语接龙</button>
+                        <button type="button" class="quick-chip" data-prompt="我的学习建议">学习建议</button>
+                    </div>
+
+                    <form class="ai-composer" id="ai-chat-form">
+                        <input type="text" id="ai-chat-input" class="apple-input ai-input"
+                               placeholder="问我成语释义、诗词出处、错题辅导或飞花令..." autocomplete="off" maxlength="400">
+                        <button type="submit" class="mini-primary-btn ai-send-btn" id="ai-send-btn">发送</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tab 3: 错题本 -->
+            <div class="tab-pane" id="tab-wrongbook">
+                <div class="pane-header">
+                    <div>
+                        <h2 class="pane-title">错题本</h2>
+                        <p class="pane-sub" id="wrongbook-sub">记录跳过、超时或失误的词句</p>
+                    </div>
+                    <button type="button" class="mini-primary-btn" id="tab-wrongbook-practice-btn">开始重练</button>
+                </div>
+                <div class="wrongbook-list" id="wrongbook-list"></div>
+            </div>
+
+            <!-- Tab 4: 全服榜单 -->
+            <div class="tab-pane" id="tab-leaderboard">
+                <div class="pane-header">
+                    <div>
+                        <h2 class="pane-title">翰林榜单</h2>
+                        <p class="pane-sub" id="leaderboard-sub">实时同步全服研习成绩</p>
+                    </div>
+                    <button type="button" class="mini-secondary-btn" id="refresh-leaderboard-btn">刷新</button>
+                </div>
+                <div class="segmented-control" role="tablist">
+                    <button type="button" class="seg-btn active" data-board="total">总积分榜</button>
+                    <button type="button" class="seg-btn" data-board="daily">今日一战</button>
+                    <button type="button" class="seg-btn" data-board="endless">无尽飞花</button>
+                </div>
+                <div class="leaderboard-list" id="leaderboard-list"></div>
+            </div>
+
+            <!-- Tab 5: 成就与行囊 -->
+            <div class="tab-pane" id="tab-profile">
+                <div class="pane-header">
+                    <div>
+                        <h2 class="pane-title">行囊与成就</h2>
+                        <p class="pane-sub">使用文墨币补给研习道具，点亮翰林勋章</p>
+                    </div>
+                </div>
+                <div class="tableview-section-header">研习行囊 · 道具补给</div>
+                <div class="shop-grid" id="shop-grid"></div>
+
+                <div class="tableview-section-header" style="margin-top: 20px;">翰林成就勋章</div>
+                <div class="achievements-grid" id="achievements-grid"></div>
+            </div>
+
+            <!-- 底部导航栏 -->
+            <nav class="bottom-nav" aria-label="主导航">
+                <button type="button" class="nav-tab active" data-tab="tab-play">
+                    <span class="nav-icon">📚</span>
+                    <span class="nav-label">研习</span>
+                </button>
+                <button type="button" class="nav-tab" data-tab="tab-ai">
+                    <span class="nav-icon">💬</span>
+                    <span class="nav-label">助手</span>
+                </button>
+                <button type="button" class="nav-tab" data-tab="tab-wrongbook">
+                    <span class="nav-icon">📕</span>
+                    <span class="nav-label">错题</span>
+                    <span class="nav-dot hidden" id="nav-wrong-badge">0</span>
+                </button>
+                <button type="button" class="nav-tab" data-tab="tab-leaderboard">
+                    <span class="nav-icon">🏆</span>
+                    <span class="nav-label">榜单</span>
+                </button>
+                <button type="button" class="nav-tab" data-tab="tab-profile">
+                    <span class="nav-icon">🎒</span>
+                    <span class="nav-label">行囊</span>
+                </button>
+            </nav>
+        </section>
+
+        <!-- ==================== 2. 核心研习界面 (Game Screen) ==================== -->
+        <section id="game-screen" class="view-panel">
+            <header class="game-nav">
+                <button type="button" id="exit-btn" class="nav-ghost-btn" aria-label="返回大厅">
+                    <span class="icon">‹</span> 大厅
+                </button>
+                <div class="nav-center-info">
+                    <span id="question-type-pill" class="type-pill">成语推演</span>
+                    <span id="mode-display-pill" class="mode-pill">简单模式</span>
+                </div>
+                <button type="button" id="sound-btn" class="nav-ghost-btn icon-only" aria-label="声音开关" title="切换音效">
+                    <span id="sound-icon">🔊</span>
+                </button>
+            </header>
+
+            <!-- 仪表指示条 -->
+            <div class="metrics-ribbon">
+                <div class="metric-block">
+                    <span class="metric-label" id="progress-label">题数</span>
+                    <span class="metric-val"><strong id="current-index-num">1</strong><span class="slash" id="total-slash">/</span><span id="total-count-num">12</span></span>
+                </div>
+                <div class="metric-block timer-metric">
+                    <span class="metric-label">倒计时</span>
+                    <span class="metric-val timer-val" id="timer-display">30s</span>
+                </div>
+                <div class="metric-block">
+                    <span class="metric-label">积分</span>
+                    <span class="metric-val score-val" id="score-display">0</span>
+                </div>
+                <div class="metric-block lives-metric hidden" id="lives-block">
+                    <span class="metric-label">红心</span>
+                    <span class="metric-val lives-val" id="lives-display">❤️❤️❤️</span>
+                </div>
+                <div class="metric-block streak-metric hidden" id="streak-block">
+                    <span class="metric-label">连胜</span>
+                    <span class="metric-val streak-val" id="streak-display">⚡ 0</span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="time-bar-fill" class="progress-fill"></div>
+            </div>
+
+            <!-- 题目核心呈现区 -->
+            <main class="question-stage">
+                <div id="poetry-prompt-wrap" class="poetry-prompt-card hidden">
+                    <div class="poetry-prompt-meta">
+                        <span class="meta-tag">【出句】</span>
+                        <span id="poetry-source-text" class="meta-source">唐 · 李白《静夜思》</span>
+                    </div>
+                    <div id="poetry-prompt-text" class="poetry-prompt-sentence">床前明月光</div>
+                </div>
+
+                <div id="idiom-source-wrap" class="idiom-source-bar">
+                    <span class="source-prefix">出处：</span>
+                    <span id="idiom-source-text" class="source-content">《三国志》</span>
+                </div>
+
+                <div id="pinyin-display" class="pinyin-text">yī xīn yī yì</div>
+
+                <div class="clue-box">
+                    <p id="clue-text" class="clue-content">形容专心致志，注意力高度集中</p>
+                </div>
+
+                <div class="slots-stage">
+                    <div id="slots-container" class="slots-row"></div>
+                </div>
+            </main>
+
+            <!-- 候选字托盘 -->
+            <section class="options-dock">
+                <div class="dock-header">
+                    <span class="dock-title">候选备选字</span>
+                    <span class="dock-hint">点击填入或拖拽落子</span>
+                </div>
+                <div id="options-container" class="options-grid"></div>
+            </section>
+
+            <!-- 道具与操作中枢 -->
+            <footer class="game-action-dock">
+                <button type="button" id="hint-btn" class="dock-btn prop-btn" title="自动填入一个正确汉字 (H)">
+                    <span class="btn-icon">💡</span>
+                    <span>提示</span>
+                    <span class="prop-count" id="prop-hint-count">3</span>
+                </button>
+                <button type="button" id="freeze-btn" class="dock-btn prop-btn" title="本轮增加 10 秒倒计时">
+                    <span class="btn-icon">⏳</span>
+                    <span>凝时</span>
+                    <span class="prop-count" id="prop-freeze-count">2</span>
+                </button>
+                <button type="button" id="eliminate-btn" class="dock-btn prop-btn" title="排除一半错误干扰字">
+                    <span class="btn-icon">✂️</span>
+                    <span>排谬</span>
+                    <span class="prop-count" id="prop-eliminate-count">2</span>
+                </button>
+                <button type="button" id="clear-btn" class="dock-btn secondary" title="清空已填槽位 (Backspace)">
+                    <span class="btn-icon">↺</span> 重填
+                </button>
+                <button type="button" id="skip-btn" class="dock-btn secondary" title="跳过本题并记入错题本">
+                    <span class="btn-icon">⏭</span> 跳过
+                </button>
+            </footer>
+        </section>
+    </div>
+
+    <!-- 全局微反馈 Toast -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- ==================== 弹层 1: 登录 / 注册 / 游客 ==================== -->
+    <dialog id="auth-dialog" class="apple-dialog">
+        <div class="dialog-sheet">
+            <div class="dialog-header">
+                <h2 id="auth-dialog-title">欢迎来到翰林文苑</h2>
+                <button type="button" class="dialog-close-btn" data-close-dialog="auth-dialog" aria-label="关闭">✕</button>
+            </div>
+            <p class="dialog-sub" id="auth-dialog-sub">注册账号可在手机、平板、电脑间云端同步进度；也可一键游客免注册畅玩</p>
+
+            <div class="auth-tabs" id="auth-tabs">
+                <button type="button" class="auth-tab active" data-auth-mode="login">账号登录</button>
+                <button type="button" class="auth-tab" data-auth-mode="register">注册新账号</button>
+            </div>
+
+            <form id="auth-form" class="auth-form" novalidate>
+                <div class="form-field">
+                    <label for="auth-username">用户名</label>
+                    <input id="auth-username" name="username" type="text" class="apple-input"
+                           placeholder="3–20 位字母、数字或下划线" autocomplete="username" required>
+                </div>
+                <div class="form-field hidden" id="auth-nickname-wrap">
+                    <label for="auth-nickname">昵称（选填）</label>
+                    <input id="auth-nickname" name="nickname" type="text" class="apple-input"
+                           placeholder="展示在榜单上的雅号" maxlength="16" autocomplete="nickname">
+                </div>
+                <div class="form-field">
+                    <label for="auth-password">密码</label>
+                    <input id="auth-password" name="password" type="password" class="apple-input"
+                           placeholder="至少 6 位密码" autocomplete="current-password" required>
+                </div>
+                <div id="auth-error-msg" class="form-error hidden"></div>
+                <button type="submit" class="apple-primary-btn" id="auth-submit-btn">登录</button>
+            </form>
+
+            <div class="auth-divider" id="guest-divider"><span>或</span></div>
+            <button type="button" class="apple-secondary-btn" id="guest-login-btn">
+                游客模式一键进入（免注册）
+            </button>
+        </div>
+    </dialog>
+
+    <!-- ==================== 弹层 2: 个人资料与设置 ==================== -->
+    <dialog id="profile-dialog" class="apple-dialog">
+        <div class="dialog-sheet">
+            <div class="dialog-header">
+                <h2>学者名帖</h2>
+                <button type="button" class="dialog-close-btn" data-close-dialog="profile-dialog" aria-label="关闭">✕</button>
+            </div>
+
+            <div class="profile-summary-card">
+                <div class="profile-seal-lg" id="profile-seal-lg">墨</div>
+                <div class="profile-summary-info">
+                    <div class="profile-name-line">
+                        <strong id="profile-nickname-display">学者</strong>
+                        <span class="user-badge" id="profile-account-type">游客</span>
+                    </div>
+                    <div class="profile-rank-line" id="profile-rank-detail">童生 · 0 经验</div>
+                </div>
+            </div>
+
+            <div class="profile-stats-row">
+                <div class="p-stat"><strong id="stat-games">0</strong><span>研习局数</span></div>
+                <div class="p-stat"><strong id="stat-acc">0%</strong><span>总正确率</span></div>
+                <div class="p-stat"><strong id="stat-codex">0</strong><span>图鉴收录</span></div>
+                <div class="p-stat"><strong id="stat-daily">0</strong><span>每日连签</span></div>
+            </div>
+
+            <form id="profile-form" class="auth-form">
+                <div class="form-field">
+                    <label for="profile-nickname-input">修改雅号</label>
+                    <input id="profile-nickname-input" type="text" class="apple-input" maxlength="16" required>
+                </div>
+                <div class="form-field">
+                    <label>选择印章头像</label>
+                    <div class="avatar-picker" id="avatar-picker"></div>
+                </div>
+                <button type="submit" class="apple-primary-btn">保存资料</button>
+            </form>
+
+            <div class="profile-footer-actions">
+                <button type="button" class="apple-secondary-btn hidden" id="profile-upgrade-btn">🪪 绑定正式账号（保留全部进度）</button>
+                <button type="button" class="apple-danger-btn" id="logout-btn">退出当前账号</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- ==================== 弹层 3: 研习结算 ==================== -->
+    <dialog id="result-dialog" class="apple-dialog">
+        <div class="dialog-sheet">
+            <div class="modal-header">
+                <div class="modal-badge-icon" id="modal-badge-icon">🎖</div>
+                <h2 id="modal-result-title" class="modal-title">研习结业</h2>
+                <p id="modal-result-subtitle" class="modal-subtitle">本轮研习表现优异</p>
+            </div>
+
+            <div class="modal-metrics-grid">
+                <div class="metric-card">
+                    <span class="card-num" id="modal-score">0</span>
+                    <span class="card-label">本轮积分</span>
+                </div>
+                <div class="metric-card">
+                    <span class="card-num" id="modal-accuracy">100%</span>
+                    <span class="card-label">正确率</span>
+                </div>
+                <div class="metric-card">
+                    <span class="card-num" id="modal-streak">0</span>
+                    <span class="card-label">最高连胜</span>
+                </div>
+                <div class="metric-card">
+                    <span class="card-num" id="modal-time-avg">2.4s</span>
+                    <span class="card-label">平均用时</span>
+                </div>
+            </div>
+
+            <div class="rewards-strip" id="modal-rewards-strip">
+                <span class="reward-pill">✨ 经验 <strong id="modal-xp-earned">+0</strong></span>
+                <span class="reward-pill">🪙 文墨币 <strong id="modal-coins-earned">+0</strong></span>
+            </div>
+
+            <div class="modal-rank-box">
+                <span class="rank-tag">本轮评定</span>
+                <span id="modal-rank-name" class="rank-title">博闻强识 · 词林硕学</span>
+            </div>
+
+            <div class="newly-unlocked-box hidden" id="modal-achievements-box">
+                <div class="nu-title">🎉 解锁新成就</div>
+                <div id="modal-achievements-list" class="nu-list"></div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" id="modal-replay-btn" class="apple-primary-btn">再来一局</button>
+                <button type="button" id="modal-exit-btn" class="apple-secondary-btn">返回大厅</button>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="js/data.js"></script>
+    <script src="js/local-backend.js?v=5"></script>
+    <script src="js/app.js?v=5"></script>
+</body>
+</html>

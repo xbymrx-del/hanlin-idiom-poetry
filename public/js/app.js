@@ -89,6 +89,7 @@ class AcousticEngine {
 class ApiClient {
   constructor() {
     this.token = localStorage.getItem('hanlin_token') || null;
+    this.useLocal = location.protocol === 'file:' || location.hostname.endsWith('github.io');
   }
 
   setToken(token) {
@@ -98,19 +99,39 @@ class ApiClient {
   }
 
   async request(path, options = {}) {
+    const method = (options.method || 'GET').toUpperCase();
+    const parsedBody = options.body ? JSON.parse(options.body) : {};
+
+    if (this.useLocal && window.LocalBackend) {
+      return window.LocalBackend.handle(method, path, parsedBody);
+    }
+
     const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
     if (this.token) headers['Authorization'] = `Bearer ${this.token}`;
-    const res = await fetch(path, {
-      credentials: 'same-origin',
-      ...options,
-      headers,
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data.error || `请求失败 (${res.status})`);
+    try {
+      const res = await fetch(path, {
+        credentials: 'same-origin',
+        ...options,
+        headers,
+      });
+      const ct = res.headers.get('content-type') || '';
+      if (res.status === 404 && !ct.includes('application/json') && window.LocalBackend) {
+        this.useLocal = true;
+        return window.LocalBackend.handle(method, path, parsedBody);
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `请求失败 (${res.status})`);
+      }
+      if (data.token) this.setToken(data.token);
+      return data;
+    } catch (err) {
+      if (err instanceof TypeError && window.LocalBackend) {
+        this.useLocal = true;
+        return window.LocalBackend.handle(method, path, parsedBody);
+      }
+      throw err;
     }
-    if (data.token) this.setToken(data.token);
-    return data;
   }
 
   get(path) { return this.request(path, { method: 'GET' }); }
