@@ -1,0 +1,12 @@
+{
+  "name": "hanlin-idiom-poetry",
+  "version": "1.0.0",
+  "description": "成语诗词研习 · 翰林文苑（跨设备在线闯关、游客/注册同步、AI 学习助手）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

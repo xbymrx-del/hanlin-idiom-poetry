@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: hanlin-idiom-poetry
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: "node server.js"
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production

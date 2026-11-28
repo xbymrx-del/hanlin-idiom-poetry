@@ -1,0 +1,9 @@
+{
+  "name": "成语诗词研习 · 翰林文苑",
+  "short_name": "成语诗词研习",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f5f7",
+  "theme_color": "#007aff",
+  "description": "跨设备成语诗词填空研习游戏，支持游客与账号云端同步、每日一战、无尽飞花令、典籍图鉴与全服榜单"
+}
