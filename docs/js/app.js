@@ -366,6 +366,7 @@ class HanlinApp {
       };
       this.dailyInfo = dailyData;
       this.renderAll();
+      this.syncFromHash();
     } catch (err) {
       this.toast('连接服务器失败，请刷新重试');
       console.error(err);
@@ -516,6 +517,9 @@ class HanlinApp {
     });
     this.dom.logoutBtn.addEventListener('click', () => this.handleLogout());
 
+    // Browser hash routing (Back / Forward / Direct URL)
+    window.addEventListener('hashchange', () => this.syncFromHash());
+
     // Keyboard shortcuts in game
     window.addEventListener('keydown', e => {
       if (!this.dom.gameScreen.classList.contains('active')) return;
@@ -550,9 +554,92 @@ class HanlinApp {
     this.toast(next === 'dark' ? '已切换至深色墨韵模式' : '已切换至浅色宣纸模式');
   }
 
-  switchTab(tabId) {
+  setRouteHash(routePath) {
+    const target = '#' + routePath;
+    if (location.hash !== target) {
+      this._suppressHashSync = true;
+      location.hash = target;
+      setTimeout(() => { this._suppressHashSync = false; }, 0);
+    }
+  }
+
+  syncFromHash() {
+    if (this._suppressHashSync) return;
+    const raw = (location.hash || '').replace(/^#/, '') || '/play';
+    const parts = raw.split('/').filter(Boolean);
+
+    const tabMap = {
+      play: 'tab-play',
+      ai: 'tab-ai',
+      wrongbook: 'tab-wrongbook',
+      leaderboard: 'tab-leaderboard',
+      profile: 'tab-profile',
+    };
+    const modeSlugToNum = {
+      easy: 1,
+      normal: 2,
+      hard: 3,
+      'super-hard': 4,
+      extreme: 5,
+    };
+
+    if (parts[0] === 'play' && parts[1]) {
+      const sub = parts[1];
+      if (modeSlugToNum[sub]) {
+        const mode = modeSlugToNum[sub];
+        if (!this.dom.gameScreen.classList.contains('active') || this.game.type !== 'classic' || this.game.mode !== mode) {
+          this.requireSession(() => this.startClassicMode(mode, true));
+        }
+        return;
+      }
+      if (sub === 'daily') {
+        if (!this.dom.gameScreen.classList.contains('active') || this.game.type !== 'daily') {
+          this.requireSession(() => this.startDailyMode(true));
+        }
+        return;
+      }
+      if (sub === 'endless') {
+        if (!this.dom.gameScreen.classList.contains('active') || this.game.type !== 'endless') {
+          this.requireSession(() => this.startEndlessMode(true));
+        }
+        return;
+      }
+      if (sub === 'wrongbook') {
+        if (!this.dom.gameScreen.classList.contains('active') || this.game.type !== 'wrongbook') {
+          this.requireSession(() => this.startWrongBookMode(true));
+        }
+        return;
+      }
+    }
+
+    // Returning to a home tab (close game screen if open)
+    if (this.dom.gameScreen.classList.contains('active')) {
+      this.stopTimer();
+      this.dom.gameScreen.classList.remove('active');
+      this.dom.homeScreen.classList.add('active');
+      if (this.dom.resultDialog.open) this.dom.resultDialog.close();
+      this.renderAll();
+    }
+
+    const targetTab = tabMap[parts[0]] || 'tab-play';
+    this.switchTab(targetTab, false);
+  }
+
+  switchTab(tabId, updateHash = true) {
     document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === tabId));
+
+    if (updateHash) {
+      const reverseMap = {
+        'tab-play': '/play',
+        'tab-ai': '/ai',
+        'tab-wrongbook': '/wrongbook',
+        'tab-leaderboard': '/leaderboard',
+        'tab-profile': '/profile',
+      };
+      this.setRouteHash(reverseMap[tabId] || '/play');
+    }
+
     if (tabId === 'tab-ai') {
       if (this.aiHistory.length === 0) this.initAiWelcome();
       setTimeout(() => this.dom.aiChatInput?.focus(), 60);
@@ -1015,7 +1102,7 @@ class HanlinApp {
   // ==========================================================================
   // Game Modes Initialization
   // ==========================================================================
-  startClassicMode(mode) {
+  startClassicMode(mode, fromHash = false) {
     const cfg = this.modeConfigs[mode];
     let pool = this.bank.filter(q => q.level === mode);
     if (this.topicFilter !== 'all') {
@@ -1026,10 +1113,12 @@ class HanlinApp {
       this.toast('当前筛选条件下暂无题目');
       return;
     }
+    const slugs = { 1: 'easy', 2: 'normal', 3: 'hard', 4: 'super-hard', 5: 'extreme' };
+    if (!fromHash) this.setRouteHash(`/play/${slugs[mode] || mode}`);
     this.initGameSession({ type: 'classic', mode, questions, label: cfg.name });
   }
 
-  async startDailyMode() {
+  async startDailyMode(fromHash = false) {
     await this.refreshDailyInfo();
     const ids = this.dailyInfo?.questionIds || [];
     const questions = ids.map(id => this.bankById.get(id)).filter(Boolean);
@@ -1037,25 +1126,28 @@ class HanlinApp {
       this.toast('每日题卷加载失败，请稍后重试');
       return;
     }
+    if (!fromHash) this.setRouteHash('/play/daily');
     this.initGameSession({ type: 'daily', mode: 3, questions, label: '每日一战' });
   }
 
-  startEndlessMode() {
+  startEndlessMode(fromHash = false) {
     // Order by ascending difficulty L1 -> L5 shuffled within each tier
     const questions = [];
     for (let lvl = 1; lvl <= 5; lvl++) {
       questions.push(...this.shuffle(this.bank.filter(q => q.level === lvl)));
     }
+    if (!fromHash) this.setRouteHash('/play/endless');
     this.initGameSession({ type: 'endless', mode: 1, questions, label: '无尽飞花令' });
   }
 
-  startWrongBookMode() {
+  startWrongBookMode(fromHash = false) {
     const ids = this.user?.wrongBook || [];
     const questions = this.shuffle(ids.map(id => this.bankById.get(id)).filter(Boolean));
     if (questions.length === 0) {
       this.toast('错题本为空，无需重练');
       return;
     }
+    if (!fromHash) this.setRouteHash('/play/wrongbook');
     this.initGameSession({ type: 'wrongbook', mode: 2, questions, label: '错题重练' });
   }
 
@@ -1613,6 +1705,7 @@ class HanlinApp {
     this.stopTimer();
     this.dom.gameScreen.classList.remove('active');
     this.dom.homeScreen.classList.add('active');
+    this.setRouteHash('/play');
     this.renderAll();
   }
 
