@@ -93,6 +93,11 @@ body {
 button {
     font-family: inherit;
     color: inherit;
+    transition: transform 0.14s var(--ease-spring), background-color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.96);
 }
 
 /* ==========================================================================

@@ -89,7 +89,10 @@ class AcousticEngine {
 class ApiClient {
   constructor() {
     this.token = localStorage.getItem('hanlin_token') || null;
-    this.useLocal = location.protocol === 'file:' || location.hostname.endsWith('github.io');
+    this.useLocal =
+      location.protocol === 'file:' ||
+      location.hostname.endsWith('github.io') ||
+      location.pathname.endsWith('.html');
   }
 
   setToken(token) {
@@ -115,7 +118,7 @@ class ApiClient {
         headers,
       });
       const ct = res.headers.get('content-type') || '';
-      if (res.status === 404 && !ct.includes('application/json') && window.LocalBackend) {
+      if (!ct.includes('application/json') && window.LocalBackend) {
         this.useLocal = true;
         return window.LocalBackend.handle(method, path, parsedBody);
       }
@@ -1645,6 +1648,14 @@ class HanlinApp {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  window.hanlinApp = new HanlinApp();
-});
+function initHanlinApp() {
+  if (!window.hanlinApp) {
+    window.hanlinApp = new HanlinApp();
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initHanlinApp);
+} else {
+  initHanlinApp();
+}
